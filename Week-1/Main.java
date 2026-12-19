@@ -1,53 +1,90 @@
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        User alice = new User("Alice");
-        User bob = new User("Bob");
-        User charlie = new User("Charlie");
+        Scanner scanner = new Scanner(System.in);
+
+        // Register all available split strategies (no if/else needed!)
+        Map<String, SplitStrategy> strategies = new HashMap<>();
+        strategies.put("EQUAL", new EqualSplitStrategy());
+        strategies.put("EXACT", new ExactSplitStrategy());
+        strategies.put("PERCENTAGE", new PercentageSplitStrategy());
 
         ExpenseManager manager = new ExpenseManager();
-        manager.addUser(alice);
-        manager.addUser(bob);
-        manager.addUser(charlie);
+        Map<String, User> usersByName = new LinkedHashMap<>();
+        List<User> allUsers = new ArrayList<>();
 
-        List<User> allUsers = Arrays.asList(alice, bob, charlie);
+        System.out.print("How many users? ");
+        int numUsers = Integer.parseInt(scanner.nextLine().trim());
 
-        // 1. EQUAL split: Dinner of 300 paid by Alice
-        Expense dinner = new Expense(
-                "Dinner",
-                alice,
-                300.0,
-                allUsers,
-                Collections.emptyList(),
-                new EqualSplitStrategy()
-        );
-        manager.addExpense(dinner);
+        for (int i = 1; i <= numUsers; i++) {
+            System.out.print("Enter name of user " + i + ": ");
+            String name = scanner.nextLine().trim();
+            User user = new User(name);
+            usersByName.put(name.toLowerCase(), user);
+            allUsers.add(user);
+            manager.addUser(user);
+        }
 
-        // 2. EXACT split: Groceries of 250 paid by Bob (Alice: 100, Bob: 50, Charlie: 100)
-        Expense groceries = new Expense(
-                "Groceries",
-                bob,
-                250.0,
-                allUsers,
-                Arrays.asList(100.0, 50.0, 100.0),
-                new ExactSplitStrategy()
-        );
-        manager.addExpense(groceries);
+        System.out.print("\nHow many expenses do you want to add? ");
+        int numExpenses = Integer.parseInt(scanner.nextLine().trim());
 
-        // 3. PERCENTAGE split: Cab of 200 paid by Charlie (Alice: 50%, Bob: 25%, Charlie: 25%)
-        Expense cab = new Expense(
-                "Cab Ride",
-                charlie,
-                200.0,
-                allUsers,
-                Arrays.asList(50.0, 25.0, 25.0),
-                new PercentageSplitStrategy()
-        );
-        manager.addExpense(cab);
+        for (int i = 1; i <= numExpenses; i++) {
+            System.out.println("\n--- Expense " + i + " ---");
+
+            System.out.print("Description: ");
+            String description = scanner.nextLine().trim();
+
+            System.out.print("Paid by (name): ");
+            String payerName = scanner.nextLine().trim().toLowerCase();
+            User paidBy = usersByName.get(payerName);
+            if (paidBy == null) {
+                System.out.println("User not found. Skipping this expense.");
+                continue;
+            }
+
+            System.out.print("Total amount: ");
+            double totalAmount = Double.parseDouble(scanner.nextLine().trim());
+
+            System.out.print("Split type (EQUAL / EXACT / PERCENTAGE): ");
+            String splitType = scanner.nextLine().trim().toUpperCase();
+            SplitStrategy strategy = strategies.get(splitType);
+            if (strategy == null) {
+                System.out.println("Invalid split type. Skipping this expense.");
+                continue;
+            }
+
+            System.out.print("Enter values for each user separated by space (leave blank for EQUAL): ");
+            String valuesLine = scanner.nextLine().trim();
+            List<Double> values = new ArrayList<>();
+            if (!valuesLine.isEmpty()) {
+                String[] parts = valuesLine.split("\\s+");
+                for (String part : parts) {
+                    values.add(Double.parseDouble(part));
+                }
+            }
+
+            try {
+                Expense expense = new Expense(
+                        description,
+                        paidBy,
+                        totalAmount,
+                        allUsers,
+                        values,
+                        strategy
+                );
+                manager.addExpense(expense);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
 
         manager.showNetBalances();
+        scanner.close();
     }
 }
