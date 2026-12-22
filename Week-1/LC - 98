@@ -1,0 +1,21 @@
+class Solution {
+public:
+    bool isValidBST(TreeNode* root, TreeNode* minNode = nullptr, TreeNode* maxNode = nullptr) {
+        if (root == nullptr) {
+            return true;
+        }
+
+        if (minNode != nullptr && root->val <= minNode->val) {
+            return false;
+        }
+
+        if (maxNode != nullptr && root->val >= maxNode->val) {
+            return false;
+        }
+
+        bool leftOk = isValidBST(root->left, minNode, root);
+        bool rightOk = isValidBST(root->right, root, maxNode);
+
+        return leftOk && rightOk;
+    }
+};
