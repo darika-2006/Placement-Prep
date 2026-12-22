@@ -1,0 +1,6 @@
+
+Revised Normaliation and SQL Keys 
+How a B Tree works : 
+• Without an index, the database reads every row from top to bottom. With a B+ Tree index, it keeps a sorted guide so it can jump straight to the right spot.
+• The upper levels only hold  numbers like 1–100 to point down quickly. The actual indexed values and row locations are in the  bottom row.
+• All bottom boxes link to their neighbor side by side.
