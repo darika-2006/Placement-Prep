@@ -21,4 +21,4 @@ public:
     }
 };
 
-We use DFS becoz the order of which cell gets painted or the steps it took does not matter.
+//We use DFS becoz the order of which cell gets painted or the steps it took does not matter.
